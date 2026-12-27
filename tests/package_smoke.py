@@ -81,8 +81,9 @@ def smoke(artifacts: Path, expected_version: str):
             assert not manifest.exists(), "Preview changed the host"
             run([python, bundle / "aunit.py", "install", *scope, "--apply"], host, env)
             original = json.loads(manifest.read_text(encoding="utf-8"))
-            assert len(original["files"]) == 20
-            assert len(list((codex / "agents").glob("*.toml"))) == 15
+            assert len(original["files"]) == 21
+            assert len(list((codex / "agents").glob("*.toml"))) == 16
+            assert (codex / "agents/aunit-rusty-ranger.toml").is_file()
             assert "## Coordination procedure" in (skills / "a-unit/SKILL.md").read_text(encoding="utf-8")
             run([command, "install", *scope, "--apply"], host, env)
             assert json.loads(manifest.read_text(encoding="utf-8")) == original
