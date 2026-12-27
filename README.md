@@ -2,7 +2,7 @@
 
 **No Gods. No Masters. Just Agents.**
 
-A portable engineering squad for Codex CLI: Hannibal coordinates your main session and calls fifteen focused specialists. Installed definitions contain the complete shared engineering contract, role instructions, and applicable offline guidance. The source checkout is not needed at runtime.
+A portable engineering squad for Codex CLI: Hannibal coordinates your main session and calls sixteen focused specialists. Installed definitions contain the complete shared engineering contract, role instructions, and applicable offline guidance. The source checkout is not needed at runtime.
 
 **Status: Codex CLI preview with versioned packaging.** A-Unit builds a universal Python wheel and portable ZIP for GitHub Releases. CI exercises installation, updates, and removal on Ubuntu, macOS, and Windows with Python 3.11 and 3.13. Codex adapter wiring has been exercised on Linux with CLI **0.159.2** using an offline fixture; live-model engineering quality and native macOS/Windows Codex runtime behavior remain unverified. Other runtime adapters are deferred.
 
@@ -78,7 +78,7 @@ Quote paths containing spaces on every OS. The working directory never implicitl
 
 | Artifact | User scope | Project scope |
 | --- | --- | --- |
-| Fifteen agent TOMLs | `$CODEX_HOME/agents/aunit-*.toml` (default `~/.codex/agents`) | `<project>/.codex/agents/aunit-*.toml` |
+| Sixteen agent TOMLs | `$CODEX_HOME/agents/aunit-*.toml` (default `~/.codex/agents`) | `<project>/.codex/agents/aunit-*.toml` |
 | Hannibal activation skill | `~/.agents/skills/a-unit/` | `<project>/.agents/skills/a-unit/` |
 | Ownership manifest | `$CODEX_HOME/a-unit-manifest.json` | `<project>/.codex/a-unit-manifest.json` |
 
@@ -132,6 +132,7 @@ Use a new version and tag for each release. The release workflow rejects mismatc
 | Plan Solo | System design, inspection only | [plan-solo](agents/plan-solo.md), `aunit-plan-solo` |
 | B.A. Barac++ | Backend C++ | [baracus](agents/baracus.md), `aunit-baracus` |
 | Go-rilla | Backend Go | [go-rilla](agents/go-rilla.md), `aunit-go-rilla` |
+| Rusty Ranger | Rust libraries, services and native applications | [rusty-ranger](agents/rusty-ranger.md), `aunit-rusty-ranger` |
 | Snake Eyes | Backend Python | [snake-eyes](agents/snake-eyes.md), `aunit-snake-eyes` |
 | The Nodefather | Backend Node.js / JavaScript | [nodefather](agents/nodefather.md), `aunit-nodefather` |
 | Sharp Shooter | Backend .NET / C# | [sharp-shooter](agents/sharp-shooter.md), `aunit-sharp-shooter` |

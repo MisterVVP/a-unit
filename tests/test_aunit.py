@@ -28,9 +28,19 @@ class Sources(unittest.TestCase):
 
     def test_valid_sources_and_modes(self):
         shared, roles = aunit.sources(self.root)
-        self.assertEqual(16, len(roles))
+        self.assertEqual(17, len(roles))
         self.assertTrue(shared.strip())
         self.assertEqual(['lint-eastwood', 'plan-solo'], [r.name for r in roles if r.mode == 'read-only'])
+
+    def test_rust_specialist_is_routed_with_complete_instructions(self):
+        shared, roles = aunit.sources(self.root)
+        rust = next(role for role in roles if role.name == 'rusty-ranger')
+        self.assertEqual('write', rust.mode)
+        artifacts = aunit.render(self.root)
+        installed = tomllib.loads(artifacts['agents/aunit-rusty-ranger.toml'].decode())
+        self.assertEqual('aunit-rusty-ranger', installed['name'])
+        self.assertEqual(aunit.compose(shared, rust, self.root), installed['developer_instructions'])
+        self.assertIn('`aunit-rusty-ranger`', artifacts['skills/a-unit/SKILL.md'].decode())
 
     def test_invalid_metadata(self):
         invalid = [
@@ -100,7 +110,7 @@ class Sources(unittest.TestCase):
         shared, roles = aunit.sources(self.root)
         files = aunit.render(self.root)
         self.assertEqual(files, aunit.render(self.root))
-        self.assertEqual(20, len(files))
+        self.assertEqual(21, len(files))
         for role in roles:
             composed = aunit.compose(shared, role, self.root)
             if role.name == 'hannibal':
@@ -177,7 +187,7 @@ class Installation(unittest.TestCase):
         self.assertEqual({}, self.tree())
         plan = aunit.install_plan(self.target, self.artifacts, 'rev')
         self.assertFalse(self.target.manifest.exists())
-        self.assertEqual(21, len(plan.changes))
+        self.assertEqual(22, len(plan.changes))
         aunit.apply_plan(plan)
         before = self.tree()
         mtimes = {p: p.stat().st_mtime_ns for p in self.project.rglob('*') if p.is_file()}
@@ -227,6 +237,26 @@ class Installation(unittest.TestCase):
         self.assertFalse(self.target.destination('agents/aunit-baracus.toml').exists())
         self.assertEqual(newer['agents/aunit-face.toml'], self.target.destination('agents/aunit-face.toml').read_bytes())
         self.assertEqual(set(newer), set(json.loads(self.target.manifest.read_text())['files']))
+
+    def test_upgrade_adds_rust_specialist_to_existing_install(self):
+        rust_path = 'agents/aunit-rusty-ranger.toml'
+        skill_path = 'skills/a-unit/SKILL.md'
+        previous = dict(self.artifacts)
+        previous.pop(rust_path)
+        previous[skill_path] = b''.join(
+            line for line in previous[skill_path].splitlines(keepends=True)
+            if b'`aunit-rusty-ranger`' not in line
+        )
+        self.install(previous)
+        other = self.project / '.codex/agents/unowned.toml'
+        other.write_text('private agent')
+        self.assertFalse(self.target.destination(rust_path).exists())
+
+        self.install()
+        self.assertEqual(self.artifacts[rust_path], self.target.destination(rust_path).read_bytes())
+        self.assertEqual(self.artifacts[skill_path], self.target.destination(skill_path).read_bytes())
+        self.assertEqual('private agent', other.read_text())
+        self.assertEqual(set(self.artifacts), set(json.loads(self.target.manifest.read_text())['files']))
 
     def test_modified_stale_artifact_blocks_upgrade(self):
         self.install()
@@ -421,7 +451,11 @@ class Packaging(unittest.TestCase):
             self.assertIn('## Coordination procedure', installed)
             self.assertNotIn('ai-db', installed)
             self.assertNotIn(str(aunit.ROOT), installed)
-            self.assertEqual(15, len(list((project / '.codex/agents').glob('*.toml'))))
+            self.assertEqual(16, len(list((project / '.codex/agents').glob('*.toml'))))
+            rust = tomllib.loads((project / '.codex/agents/aunit-rusty-ranger.toml').read_text(encoding='utf-8'))
+            self.assertEqual('aunit-rusty-ranger', rust['name'])
+            self.assertIn('# Rusty Ranger', rust['developer_instructions'])
+            self.assertIn('`aunit-rusty-ranger`', installed)
             self.assertEqual(3, len(list((project / '.agents/skills/a-unit/references').glob('*.md'))))
 
     def test_wheel_data_matches_public_allowlist(self):

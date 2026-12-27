@@ -26,7 +26,7 @@ FORMAT_VERSION = 1
 IDENTIFIER = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*\Z")
 KNOWLEDGE_BY_ROLE = {"face": "react.md", "dock-norris": "containers-kubernetes.md", "trace-ventura": "observability.md"}
 KNOWLEDGE_DIR = "agents/_shared/knowledge"
-ROSTER = frozenset("hannibal plan-solo baracus go-rilla snake-eyes nodefather sharp-shooter face droid-rage swift-justice murdock pit-crew dock-norris trace-ventura repo-man lint-eastwood".split())
+ROSTER = frozenset("hannibal plan-solo baracus go-rilla rusty-ranger snake-eyes nodefather sharp-shooter face droid-rage swift-justice murdock pit-crew dock-norris trace-ventura repo-man lint-eastwood".split())
 PUBLIC_FILES = (
     "aunit.py", "__init__.py", "__main__.py", "_build.py", "pyproject.toml", "MANIFEST.in",
     "VERSION", "requirements.txt", "README.md", "LICENSE", "templates/AGENTS.md",
